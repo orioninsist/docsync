@@ -33,16 +33,15 @@ def test_hostname_requires_absolute_http_url() -> None:
         hostname_for_url("file:///tmp/docs")
 
 
-def test_default_directories_use_documentation_base_and_site_name() -> None:
+def test_default_directories_use_current_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
     start_url = "https://example.com/docs"
 
     assert site_dirname(start_url) == "example.com-docs"
-    assert default_output_dir(start_url) == Path(
-        str(Path.home() / "Documents" / "Documentation" / "example.com-docs")
-    )
-    assert default_state_dir(start_url) == Path(
-        "/home/murat/Library/Data/docsync/example.com-docs"
-    )
+    assert default_output_dir(start_url) == tmp_path / "output" / "example.com-docs"
+    assert default_state_dir(start_url) == tmp_path / "state" / "example.com-docs"
 
 
 def test_site_dirname_uses_full_url_path() -> None:
