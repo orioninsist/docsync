@@ -335,7 +335,7 @@ class NavigationDelayGuard:
             # Scheduling and browser/network startup can move the actual HTTP request
             # later than this reservation. Leave a conservative cushion so a
             # subsequent request cannot arrive inside the server's Crawl-delay.
-            margin = min(0.5, delay * 0.15)
+            margin = min(0.75, max(0.1, delay * 0.25)) if delay > 0 else 0.0
             self._next_allowed[origin] = time.monotonic() + delay + margin
 
 
@@ -568,6 +568,9 @@ async def _run_crawler_native(
 
             try:
                 robots = await RobotsTxtFile.find(start_url, http_client)
+                crawl_delay = robots.get_crawl_delay()
+                if crawl_delay is not None:
+                    navigation_delay_guard.set_delay(start_url, crawl_delay)
                 sitemap_sources.update(
                     robots.get_sitemaps(enqueue_strategy=crawl_strategy)
                 )
