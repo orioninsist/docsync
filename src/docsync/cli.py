@@ -128,13 +128,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--output-dir",
         dest="output_dir",
         type=Path,
-        required=True,
-        help="Required destination directory for downloaded Markdown files",
+        help="Destination directory for Markdown (default: site-specific documentation directory)",
     )
     sync.add_argument(
         "--state-dir",
         type=Path,
-        help="State directory (default: /home/murat/Library/Data/<site-name>)",
+        help="State directory (default: site-specific DocsSync state directory)",
     )
     sync.add_argument(
         "--install-runtime",
@@ -196,7 +195,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.print_help()
         return 2
 
-    effective_output_dir = args.output_dir.expanduser().resolve()
+    effective_output_dir = (
+        (args.output_dir or default_output_dir(args.url)).expanduser().resolve()
+    )
     effective_state_dir = (
         (args.state_dir or default_state_dir(args.url)).expanduser().resolve()
     )
