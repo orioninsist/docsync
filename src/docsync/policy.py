@@ -335,10 +335,6 @@ def url_is_within_start_scope(start_url: str, candidate_url: str) -> bool:
     return candidate_path == root_path or candidate_path.startswith(root_path + "/")
 
 
-DOCUMENTATION_BASE_DIR = Path.home() / "Documents" / "Documentation"
-DOCSYNC_STATE_BASE_DIR = Path("/home/murat/Library/Data/docsync")
-
-
 def site_dirname(start_url: str) -> str:
     parsed = urlsplit(start_url)
     if not parsed.hostname or parsed.scheme not in {"http", "https"}:
@@ -351,11 +347,11 @@ def site_dirname(start_url: str) -> str:
 
 
 def default_output_dir(start_url: str) -> Path:
-    return DOCUMENTATION_BASE_DIR / site_dirname(start_url)
+    return Path.cwd() / "output" / site_dirname(start_url)
 
 
 def default_state_dir(start_url: str) -> Path:
-    return DOCSYNC_STATE_BASE_DIR / site_dirname(start_url)
+    return Path.cwd() / "state" / site_dirname(start_url)
 
 
 def output_path(output_dir: Path, url: str) -> Path:
