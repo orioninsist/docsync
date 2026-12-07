@@ -29,5 +29,11 @@ def test_typescript_default_output_path_is_forwarded(tmp_path: Path) -> None:
         patch.object(cli, "_run_typescript", return_value=0) as run_typescript,
     ):
         assert cli.main(["sync", url, "--engine", "typescript"]) == 0
-        assert run_typescript.call_args.kwargs["output_dir"] == (tmp_path / "docs").resolve()
-        assert run_typescript.call_args.kwargs["state_dir"] == (tmp_path / "state").resolve()
+        assert (
+            run_typescript.call_args.kwargs["output_dir"]
+            == (tmp_path / "docs").resolve()
+        )
+        assert (
+            run_typescript.call_args.kwargs["state_dir"]
+            == (tmp_path / "state").resolve()
+        )
