@@ -8,7 +8,7 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "crawlee[playwright] @ git+https://github.com/orioninsist/crawlee-python.git@0717479c795b6f9c8d68970a7d1f1787b4f8e701",
+    "crawlee[playwright] @ git+https://github.com/orioninsist/crawlee-python.git@51e930bece3d701a8eae20e70b506e3bc8770033",
 ]
 
 [project.scripts]
