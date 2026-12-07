@@ -139,8 +139,8 @@ wheels = [
 
 [[package]]
 name = "crawlee"
-version = "1.11.3"
-source = { git = "https://github.com/orioninsist/crawlee-python.git?rev=5bf2817c42f70451ce932a7122d17e5aa0a91262#5bf2817c42f70451ce932a7122d17e5aa0a91262" }
+version = "1.11.6"
+source = { git = "https://github.com/orioninsist/crawlee-python.git?rev=f4146f8a450a00189579f187c5c4af6ac0c6373c#f4146f8a450a00189579f187c5c4af6ac0c6373c" }
 dependencies = [
     { name = "async-timeout" },
     { name = "cachetools" },
@@ -179,7 +179,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "crawlee", extras = ["playwright"], git = "https://github.com/orioninsist/crawlee-python.git?rev=5bf2817c42f70451ce932a7122d17e5aa0a91262" }]
+requires-dist = [{ name = "crawlee", extras = ["playwright"], git = "https://github.com/orioninsist/crawlee-python.git?rev=f4146f8a450a00189579f187c5c4af6ac0c6373c" }]
 
 [package.metadata.requires-dev]
 dev = [
