@@ -332,7 +332,11 @@ class NavigationDelayGuard:
             remaining = deadline - time.monotonic()
             if remaining > 0:
                 await asyncio.sleep(remaining)
-            self._next_allowed[origin] = time.monotonic() + delay
+            # Scheduling and browser/network startup can move the actual HTTP request
+            # later than this reservation. Leave a conservative cushion so a
+            # subsequent request cannot arrive inside the server's Crawl-delay.
+            margin = min(0.5, delay * 0.15)
+            self._next_allowed[origin] = time.monotonic() + delay + margin
 
 
 class StreamingThrottlingRequestManager(ThrottlingRequestManager):
