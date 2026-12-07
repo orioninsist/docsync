@@ -148,7 +148,7 @@ For TypeScript, install Node.js/npm and run `uv run docsync setup --engine types
 
 ### Portable path rule
 
-The built-in default output/state roots are project-specific Linux paths. For commands that should work unchanged on Fedora, Windows, CI, or another machine, explicitly pass `--output-dir` and `--state-dir` as shown above.
+The built-in default output/state roots are relative to the current working directory. For commands that should work unchanged on Fedora, Windows, CI, or another machine, explicitly pass `--output-dir` and `--state-dir` as shown above.
 
 ## CLI
 
@@ -176,8 +176,8 @@ Phaser from its official source JSDoc:
 uv run docsync sync https://docs.phaser.io/ \
   --source phaser \
   --language en \
-  --output-dir /home/murat/Media/5-Documentation/docs.phaser.io \
-  --state-dir /home/murat/Media/8-Document/docsync/docs.phaser.io
+  --output-dir $PWD/output/docs.phaser.io \
+  --state-dir $PWD/state/docs.phaser.io
 ```
 
 For `--source phaser`, DocsSync bypasses Crawlee and Playwright. The `--engine`, `--headful`, `--restart`, and `--install-runtime` web-crawler controls therefore do not affect the source adapter. The URL remains part of the common CLI and default output/state path calculation; the Phaser adapter itself reads the official Phaser repository.
@@ -209,8 +209,8 @@ The legacy `docsync URL` form is still accepted and maps to `docsync sync URL`.
 | `--source` | `web` | Input source: rendered web crawl or an available official-source adapter |
 | `--engine` | `python` | Crawlee runtime used only by `--source web` |
 | `--language` | `en` | Page language used by web crawling |
-| `--output-dir` | `/home/murat/Media/5-Documentation/<site-name>` | Markdown output directory; an explicit value overrides the default |
-| `--state-dir` | `/home/murat/Media/8-Document/docsync/<site-name>` | Persistent manifest/source-state directory; an explicit value overrides the default |
+| `--output-dir` | `$PWD/output/<site-name>` | Markdown output directory; an explicit value overrides the default |
+| `--state-dir` | `$PWD/state/<site-name>` | Persistent manifest/source-state directory; an explicit value overrides the default |
 | `--install-runtime` | off | Prepare the selected web crawler runtime before syncing |
 | `--headful` | off | Run Chromium visibly for the web source |
 | `--max-requests` | unlimited | Optional safety limit for requests in one crawl |
@@ -310,7 +310,7 @@ URL-path slug + first 12 characters of SHA-256(URL)
 
 DocsSync hashes the canonical GFM output. If the stored hash matches and the Markdown file still exists, the file is left unchanged.
 
-By default, DocsSync stores synchronized Markdown under `/home/murat/Media/5-Documentation` and persistent crawler state under `/home/murat/Media/8-Document/docsync`. The start URL is converted into the same filesystem-safe site directory for both roots by joining its hostname and path segments with hyphens. Query strings and fragments are not part of the directory name. Markdown files are written directly inside the site directory; no additional hostname subdirectory is created.
+By default, DocsSync stores synchronized Markdown under `$PWD/output` and persistent crawler state under `$PWD/state`. The start URL is converted into the same filesystem-safe site directory for both roots by joining its hostname and path segments with hyphens. Query strings and fragments are not part of the directory name. Markdown files are written directly inside the site directory; no additional hostname subdirectory is created.
 
 For example:
 
@@ -319,14 +319,14 @@ https://github.com/niri-wm/niri/wiki
         ↓
 
 Markdown output:
-/home/murat/Media/5-Documentation/
+$PWD/output/
 └── github.com-niri-wm-niri-wiki/
     ├── niri-Getting-Started-<url-hash>.md
     ├── niri-Configuration-<url-hash>.md
     └── ...
 
 DocsSync state:
-/home/murat/Media/8-Document/docsync/
+$PWD/state/
 └── github.com-niri-wm-niri-wiki/
     ├── github.com.json
     └── crawl/
@@ -341,8 +341,8 @@ uv run docsync sync https://github.com/niri-wm/niri/wiki
 For `https://example.com/docs`, the defaults are:
 
 ```text
-/home/murat/Media/5-Documentation/example.com-docs
-/home/murat/Media/8-Document/docsync/example.com-docs
+$PWD/output/example.com-docs
+$PWD/state/example.com-docs
 ```
 
 `--output-dir` and `--state-dir` remain available when a caller needs to override either generated path. The documentation tree is intentionally kept free of checkpoint, request-queue, and manifest files; those belong under the separate DocsSync state root.
