@@ -1,3 +1,5 @@
+from importlib.metadata import version
+
 from markdown_merge.tokenizer import TokenCounter, count_tokens
 
 
@@ -10,9 +12,8 @@ def test_explicit_encoding() -> None:
 
     assert counter.count("hello world") > 0
 
-def test_tiktoken_pinned_minor_release() -> None:
-    from importlib.metadata import version
 
+def test_tiktoken_pinned_minor_release() -> None:
     assert version("tiktoken").startswith("0.14.")
 
 
