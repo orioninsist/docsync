@@ -225,32 +225,6 @@ NORMALIZE_DOCUMENT = r"""
     }
   });
 
-  // Remove framework/presentation attributes without removing content.
-  for (const element of [content, ...content.querySelectorAll('*')]) {
-    for (const attribute of Array.from(element.attributes)) {
-      const name = attribute.name;
-      if (name === 'class') {
-        // Preserve syntax-highlighting language metadata on code elements.
-        const language = element.tagName.toLowerCase() === 'code'
-          ? Array.from(element.classList).find(value =>
-              /^language-[a-z0-9_+.#-]+$/i.test(value)
-            )
-          : null;
-        if (language) {
-          element.setAttribute('class', language);
-        } else {
-          element.removeAttribute('class');
-        }
-      } else if (
-        name === 'style' ||
-        name.startsWith('_ngcontent-') ||
-        name.startsWith('_nghost-')
-      ) {
-        element.removeAttribute(name);
-      }
-    }
-  }
-
   // In non-semantic layouts, remove only recognizable peripheral UI.
   // Require no substantive prose, code, tables or media before pruning.
   content.querySelectorAll('div, aside, section, header, footer').forEach(element => {
@@ -290,6 +264,32 @@ NORMALIZE_DOCUMENT = r"""
       if (!['src', 'alt', 'title'].includes(attribute.name)) element.removeAttribute(attribute.name);
     }
   });
+
+  // Remove framework/presentation attributes without removing content.
+  for (const element of [content, ...content.querySelectorAll('*')]) {
+    for (const attribute of Array.from(element.attributes)) {
+      const name = attribute.name;
+      if (name === 'class') {
+        // Preserve syntax-highlighting language metadata on code elements.
+        const language = element.tagName.toLowerCase() === 'code'
+          ? Array.from(element.classList).find(value =>
+              /^language-[a-z0-9_+.#-]+$/i.test(value)
+            )
+          : null;
+        if (language) {
+          element.setAttribute('class', language);
+        } else {
+          element.removeAttribute('class');
+        }
+      } else if (
+        name === 'style' ||
+        name.startsWith('_ngcontent-') ||
+        name.startsWith('_nghost-')
+      ) {
+        element.removeAttribute(name);
+      }
+    }
+  }
 
   // Unwrap presentation containers without losing their content.
   // Preserve semantic containers and interactive widgets for later handling.
