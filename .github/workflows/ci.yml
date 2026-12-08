@@ -62,3 +62,18 @@ jobs:
           cache-dependency-path: typescript/package-lock.json
       - run: npm ci
       - run: npm run check
+
+  markdown_merge:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: markdownMerge
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked --all-groups
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked ruff check .
+      - run: uv run --locked mypy
+      - run: uv run --locked pytest
+      - run: uv run --locked mdmerge --help
