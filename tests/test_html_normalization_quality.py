@@ -152,3 +152,30 @@ def test_generic_landmarks_and_unitless_icons_preserve_documentation() -> None:
     assert "Hidden example." in html
     assert "Important value" in html
     assert 'print("example")' in html
+
+
+def test_generic_peripheral_ui_and_callouts() -> None:
+    async def run() -> str:
+        async with async_playwright() as playwright:
+            browser = await playwright.chromium.launch()
+            try:
+                page = await browser.new_page()
+                await page.set_content("""
+                <div class="layout-sidebar-left"><div>Menu noise</div></div>
+                <div class="layout-sidebar-right"><p>Important sidebar prose</p></div>
+                <div><h1>Guide</h1><p>Read this guide.</p>
+                <div role="note"><div dir="auto">Important note</div></div>
+                <span src="picture.png" width="600">
+                  <img src="https://example.test/picture.png" width="600" alt="Diagram">
+                </span></div>
+                """)
+                return await page.evaluate(NORMALIZE_DOCUMENT)
+            finally:
+                await browser.close()
+
+    html = asyncio.run(run())
+    assert "Menu noise" not in html
+    assert "Important sidebar prose" in html
+    assert "<blockquote>Important note</blockquote>" in html
+    assert 'alt="Diagram"' in html
+    assert 'width="600"' not in html

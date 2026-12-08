@@ -579,6 +579,46 @@ const queue = await RequestQueueV1.open('docsync');
     }
   }
 
+  // In non-semantic layouts, remove only recognizable peripheral UI.
+  // Require no substantive prose, code, tables or media before pruning.
+  content.querySelectorAll('div, aside, section, header, footer').forEach(element => {
+    const tokens = ((element.getAttribute('class') || '') + ' ' + element.id)
+      .toLowerCase().split(/[^a-z0-9]+/);
+    const peripheral = tokens.some(token => ['sidebar', 'navigation', 'navbar', 'backlinks'].includes(token))
+      || (tokens.some(token => ['language', 'locale'].includes(token))
+        && tokens.some(token => ['menu', 'select', 'selector', 'picker', 'switcher', 'dropdown'].includes(token)));
+    if (peripheral && !element.querySelector('p, pre, table, figure, math, video, article, main, [role="main"]')) {
+      element.remove();
+    }
+  });
+
+  // A collection of alternate-language links is navigation, not prose.
+  content.querySelectorAll('ul, ol').forEach(element => {
+    const links = Array.from(element.querySelectorAll('a[href]'));
+    if (links.length < 5 || element.querySelector('p, pre, table, img')) return;
+    const paths = links.map(link => {
+      try { return new URL(link.getAttribute('href') || '', document.baseURI).pathname; }
+      catch (_) { return ''; }
+    });
+    const localized = paths.filter(path => /^\/[a-z]{2}(?:-[a-z]{2,4})?\//i.test(path));
+    const suffixes = new Set(localized.map(path => path.replace(/^\/[^/]+/, '')));
+    if (localized.length >= links.length * 0.8 && suffixes.size === 1) element.remove();
+  });
+
+  // Preserve callout content in a portable Markdown blockquote.
+  content.querySelectorAll('div[callout], div[role="note"], div[role="alert"]').forEach(element => {
+    const quote = document.createElement('blockquote');
+    quote.append(...Array.from(element.childNodes));
+    element.replaceWith(quote);
+  });
+
+  // Strip presentation attributes from images, retaining meaningful alt text.
+  content.querySelectorAll('img').forEach(element => {
+    for (const attribute of Array.from(element.attributes)) {
+      if (!['src', 'alt', 'title'].includes(attribute.name)) element.removeAttribute(attribute.name);
+    }
+  });
+
   // Unwrap presentation containers without losing their content.
   // Preserve semantic containers and interactive widgets.
   content.querySelectorAll('div,span').forEach(element => {
@@ -592,7 +632,7 @@ const queue = await RequestQueueV1.open('docsync');
 
     if (semanticAttributes.some(name => element.hasAttribute(name))) return;
 
-    const allowedAttributes = new Set(['tabindex', 'callout-content-text']);
+    const allowedAttributes = new Set(['tabindex', 'callout-content-text', 'dir', 'src', 'alt', 'width', 'height']);
     const safeToUnwrap = Array.from(element.attributes).every(
       attribute => allowedAttributes.has(attribute.name)
     );
