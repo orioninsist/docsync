@@ -361,10 +361,13 @@ const queue = await RequestQueueV1.open('docsync');
 
       const html = shouldProcess ? await page.evaluate(() => {
 
-          const root =
-            document.querySelector('main') ||
-            document.querySelector('article') ||
-            document.body;
+          const semanticRoots = Array.from(document.querySelectorAll('main, [role="main"], article'))
+    .filter(element => (element.textContent || '').trim() && !element.closest('nav, [role="navigation"]'));
+  const outerRoots = semanticRoots.filter(element =>
+    !semanticRoots.some(other => other !== element && other.contains(element))
+  );
+  // Prefer a single meaningful landmark; never silently drop sibling articles.
+  const root = outerRoots.length === 1 ? outerRoots[0] : document.body;
 
           if (!root) return null;
 
@@ -375,7 +378,27 @@ const queue = await RequestQueueV1.open('docsync');
             element => element.remove()
           );
 
-          // Documentation themes put tiny link/copy icons next to headings. Pandoc
+          // Remove explicit UI controls, including non-button copy controls.
+  content.querySelectorAll('[aria-label], [title], [data-copy-button]').forEach(element => {
+    const label = (element.getAttribute('aria-label') || element.getAttribute('title') || '').trim();
+    if (/^(?:copy (?:page|code|link|url)|copied!?|share page)$/i.test(label) ||
+        element.hasAttribute('data-copy-button')) {
+      element.remove();
+    }
+  });
+
+  // Recognize navigation containers by their purpose, not a website name.
+  // Do not remove generic sidebars: they can contain documentation.
+  content.querySelectorAll('[class], [id]').forEach(element => {
+    const tokens = ((element.getAttribute('class') || '') + ' ' + element.id)
+      .toLowerCase().split(/\s+/);
+    if (tokens.some(token => /^(?:(?:site|page|docs|documentation|nav|navigation)[-_](?:header|nav|navigation|sidebar|menu)|(?:language|locale)[-_](?:switcher|selector|picker|menu)|(?:search|navigation)[-_](?:bar|box|input)|sidebar[-_](?:left|right|navigation|nav)|(?:site|page)[-_]footer)$/.test(token)) &&
+        !element.querySelector('article, main, [role="main"], pre, table, figure, math')) {
+      element.remove();
+    }
+  });
+
+  // Documentation themes put tiny link/copy icons next to headings. Pandoc
           // otherwise serializes these as enormous data:image/svg+xml Markdown images.
           // Keep large/semantic SVG diagrams and all ordinary documentation images.
           content.querySelectorAll('button').forEach(element => {
@@ -432,9 +455,9 @@ const queue = await RequestQueueV1.open('docsync');
             const width = (svg.getAttribute('width') || '').trim();
             const height = (svg.getAttribute('height') || '').trim();
             const hidden = svg.getAttribute('aria-hidden') === 'true';
-            const iconSized = /^(?:1(?:\.\d+)?em|(?:[1-9]|1\d|2[0-4])px)$/.test(width)
-              && /^(?:1(?:\.\d+)?em|(?:[1-9]|1\d|2[0-4])px)$/.test(height);
-            if (hidden || iconSized) svg.remove();
+            const iconSized = /^(?:1(?:\.\d+)?em|(?:[1-9]|1\d|2[0-4])(?:px)?)$/.test(width)
+              && /^(?:1(?:\.\d+)?em|(?:[1-9]|1\d|2[0-4])(?:px)?)$/.test(height);
+            if (hidden || (iconSized && !svg.matches('[role="img"], [aria-label], [aria-labelledby]') && !svg.querySelector('title, desc'))) svg.remove();
           });
 
           // URLs relative to the website root are broken once the .md file is saved

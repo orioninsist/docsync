@@ -118,3 +118,37 @@ def test_dom_removes_ui_noise_but_preserves_content() -> None:
     assert "word link is meaningful" in html
     assert "check command" in html
     assert 'print("hello")' in html
+
+
+def test_generic_landmarks_and_unitless_icons_preserve_documentation() -> None:
+    async def run() -> str:
+        async with async_playwright() as playwright:
+            browser = await playwright.chromium.launch()
+            try:
+                page = await browser.new_page()
+                await page.set_content("""
+                <div class="site-sidebar">Navigation noise</div>
+                <div class="language-selector">Language noise</div>
+                <div role="main">
+                  <h1>Reference <svg width="24" height="24"></svg>
+                    <span aria-label="Copy link">Copy noise</span></h1>
+                  <p>Important instructions.</p>
+                  <svg width="24" height="24" role="img" aria-label="Status"></svg>
+                  <details><summary>Example</summary><p>Hidden example.</p></details>
+                  <table><tr><td>Important value</td></tr></table>
+                  <pre><code>print("example")</code></pre>
+                </div>
+                """)
+                return await page.evaluate(NORMALIZE_DOCUMENT)
+            finally:
+                await browser.close()
+
+    html = asyncio.run(run())
+    assert "Navigation noise" not in html
+    assert "Language noise" not in html
+    assert "Copy noise" not in html
+    assert html.count("<svg") == 1
+    assert "Important instructions." in html
+    assert "Hidden example." in html
+    assert "Important value" in html
+    assert 'print("example")' in html
